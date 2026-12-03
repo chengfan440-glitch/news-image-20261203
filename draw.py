@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-"""Draw the news-image-20261203 entry (v2): a one-page newspaper front
+"""Draw the news-image-20261203 entry (v2-enh): a one-page newspaper front
 page summing up Thursday 3 December 2026 world news.
 
-30 dated stories, 22 countries, 5 continents: 6 featured stories with a
+40 dated stories, 24 countries, 6 continents: 6 featured stories with a
 headline, a one-sentence summary and a pictogram drawn in code, plus
-24 more stories in a world-in-brief grid. Every story was cross-checked
-against reporting published on 3 December 2026 (see README.md); figures
-that were still moving are worded as reported ("more than 100 feared
-dead", "at least 24 killed on 2 Dec") and events that happened on 1-2 Dec
-are dated as such in the text, not presented as 3 Dec events.
+34 more stories in a world-in-brief grid (4 columns x 9 rows). Every story
+was cross-checked against reporting published on 3 December 2026
+(see README.md); figures that were still moving are worded as reported
+("more than 100 feared dead", "at least 24 killed on 2 Dec") and events
+that happened on 1-2 Dec are dated as such in the text, not presented
+as 3 Dec events. The 10 stories added in v2-enh are all 3 Dec events or
+first reports (see v2-enh-notes.md).
 
 Pure Pillow drawing: every pixel is produced by this script (rectangles,
 polygons, ellipses, arcs and DejaVu/Liberation system fonts). No external
 images, no network, deterministic output: run it twice and the PNG bytes
 are identical. Text overflow is a hard error, not a silent clip: wrap()
-results are asserted to fit their allotted lines.
+results are asserted to fit their allotted lines, and draw_featured()
+asserts the body ends inside its card (v2 let two row-1 bodies spill
+past the card border; v2-enh shortens them and checks).
 
 Usage: python3 draw.py [output-path]   (default: entry.png next to this file)
 """
@@ -183,17 +187,14 @@ def pic_chip(d, x, y, w, h):
 FEATURED = [
     dict(tag="UKRAINE  •  LEAD", color=BLUE, pic=pic_ukraine,
          head="Third day of strikes hits Kyiv mall: 5 killed",
-         body="A drone hits a shopping centre in Obolon; 26 hurt. "
-              "A day earlier, 24 died across Ukraine and the "
-              "German embassy was hit."),
+         body="Drone hits a mall in Obolon; 26 hurt. A day earlier, "
+              "24 died across Ukraine."),
     dict(tag="CHINA  •  SUMMIT", color=RED, pic=pic_summit,
          head="Kim ends first state visit to China",
-         body="Kim Jong Un wraps up his 1-3 Dec visit: tea with Xi "
-              "at Zhongnanhai and a trip to Tianjin."),
+         body="Kim ends his 1-3 Dec visit: tea with Xi, Tianjin."),
     dict(tag="CLIMATE  •  RECORD", color=(200, 110, 0), pic=pic_climate,
          head="November: first month past +2.0C",
-         body="November averaged 2.05C above pre-industrial levels "
-              "- a first (Copernicus)."),
+         body="November averaged 2.05C above pre-industrial levels."),
     dict(tag="SPACE", color=(40, 40, 70), pic=pic_space,
          head="Europa Clipper swings past Earth",
          body="Gravity-boost flyby at 20:14 UTC."),
@@ -255,25 +256,53 @@ BRIEF = [
      "Haaland's 100th home goal as Man City beat Leeds 2-0"),
     ("SPORT", (120, 40, 90),
      "Abhishek Sharma hits 140 off 52; T20 record 582 runs"),
+    # --- v2-enh: 10 more stories, all 3 Dec 2026 events / first reports
+    ("HONG KONG", (200, 110, 0),
+     "Hottest December day on record: 28.9C"),
+    ("EL NIÑO  •  WMO", (200, 110, 0),
+     "Strongest El Niño on record to last into 2027"),
+    ("ARGENTINA", (31, 78, 140),
+     "Golden passport advisers urge Schengen-only limit"),
+    ("GERMANY", (60, 60, 60),
+     "Audi, VW boards to discuss $4bn US plant"),
+    ("FRANCE  •  AI", (120, 40, 120),
+     "8 firms back joint AI push at Paris summit"),
+    ("EU  •  BRUSSELS", (31, 78, 140),
+     "Commission IT systems down; VPN, email out"),
+    ("FRANCE  •  GUIANA", (120, 60, 30),
+     "Paris returns remains of six 'human zoo' victims"),
+    ("MERCOSUR", (0, 110, 80),
+     "Summit opens in Montevideo as bloc splits"),
+    ("AUSTRALIA", (180, 120, 0),
+     "Northern Star weighs A$38.5bn Gold Fields bid"),
+    ("INDIA  •  BUSINESS", (200, 110, 0),
+     "Walmart names Rohit Bhagat as Flipkart CEO"),
 ]
 
 
 def draw_featured(d, x, y, w, h, s):
     d.rounded_rectangle([x, y, x + w, y + h], radius=6, fill=(255, 255, 255),
                         outline=(200, 195, 180), width=1)
-    pic_h = 62 if h <= 180 else 66
+    # Tighter pictogram than v2 so head + body fit inside the card:
+    # v2's 62-66px pictograms let two row-1 bodies spill past the border.
+    pic_h = 52 if h > 170 else 48
     s["pic"](d, x + 10, y + 8, w - 20, pic_h)
     d.rectangle([x + 10, y + 8, x + w - 10, y + 8 + pic_h],
                 outline=(180, 175, 160))
     tag(d, x + 10, y + pic_h + 16, s["tag"], s["color"], size=14)
-    hf = font(SANS_B, 21 if w < 340 else 23)
+    hf = font(SANS_B, 21)
     lines = wrap_fit(d, s["head"], hf, w - 20, 2, s["tag"] + " head")
-    yy = text_block(d, x + 10, y + pic_h + 44, w - 20, lines, hf, leading=25)
+    yy = text_block(d, x + 10, y + pic_h + 44, w - 20, lines, hf, leading=23)
     bf = font(SANS, 15)
-    blines = wrap_fit(d, s["body"], bf, w - 20, 3 if h > 180 else 2,
+    max_body = 2 if h > 170 else 1
+    blines = wrap_fit(d, s["body"], bf, w - 20, max_body,
                       s["tag"] + " body")
-    text_block(d, x + 10, yy + 4, w - 20, blines, bf, fill=(60, 58, 52),
-               leading=19)
+    end = text_block(d, x + 10, yy + 4, w - 20, blines, bf,
+                     fill=(60, 58, 52), leading=18)
+    if end > y + h - 4:
+        raise SystemExit(
+            f"FEATURED OVERFLOW in {s['tag']}: body ends {end - y}px "
+            f"into a {h}px card")
 
 
 def draw_brief(d, x, y, w, h, item):
@@ -292,19 +321,19 @@ def main():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
 
-    # masthead
-    d.rectangle([0, 0, W, 112], fill=INK)
-    d.text((24, 10), "THE WORLD IN ONE PAGE", font=font(SERIF_B, 46),
+    # masthead (104px; date kept at 30pt, large and clear)
+    d.rectangle([0, 0, W, 104], fill=INK)
+    d.text((24, 8), "THE WORLD IN ONE PAGE", font=font(SERIF_B, 44),
            fill=(247, 243, 232))
-    d.text((24, 66), "THURSDAY  3  DECEMBER  2026",
+    d.text((24, 58), "THURSDAY  3  DECEMBER  2026",
            font=font(SANS_B, 30), fill=(255, 196, 0))
-    right = "30 STORIES  •  22 COUNTRIES"
-    d.text((W - 24 - int(d.textlength(right, font=font(SANS_B, 18))), 76),
+    right = "40 STORIES  •  24 COUNTRIES"
+    d.text((W - 24 - int(d.textlength(right, font=font(SANS_B, 18))), 68),
            right, font=font(SANS_B, 18), fill=(200, 198, 190))
-    d.rectangle([0, 112, W, 116], fill=RED)
+    d.rectangle([0, 104, W, 108], fill=RED)
 
     # featured row 1: 3 cards
-    y1, h1 = 128, 208
+    y1, h1 = 116, 188
     widths1 = [384, 288, 288]
     xx = 24
     for s, w in zip(FEATURED[:3], widths1):
@@ -312,37 +341,41 @@ def main():
         xx += w + 8
 
     # featured row 2: 3 cards
-    y2, h2 = 346, 178
+    y2, h2 = 312, 164
     xx = 24
     for s in FEATURED[3:]:
         draw_featured(d, xx, y2, 320, h2, s)
         xx += 320 + 8
 
-    # world in brief
-    by = 538
-    d.text((24, by), "AROUND THE WORLD  —  24 MORE STORIES",
+    # world in brief: 34 stories, 4 columns x 9 rows (was 3 x 8 in v2).
+    # Four columns keep the 14pt brief type of v2 instead of shrinking
+    # it to fit a 12-row 3-column grid; every headline is <= 50 chars
+    # so it still wraps to at most 2 lines in the 238px column.
+    by = 486
+    d.text((24, by), "AROUND THE WORLD  —  34 MORE STORIES",
            font=font(SANS_B, 19), fill=INK)
     d.line([(24, by + 28), (W - 24, by + 28)], fill=(180, 175, 160), width=1)
-    row_h, col_w = 47, 320
+    row_h, col_w = 47, 238
     for i, item in enumerate(BRIEF):
-        col, row = i % 3, i // 3
+        col, row = i % 4, i // 4
         draw_brief(d, 24 + col * (col_w + 8), by + 36 + row * row_h,
                    col_w, row_h, item)
 
     # footer
-    fy = 952
+    fy = 954
     d.line([(24, fy), (W - 24, fy)], fill=(180, 175, 160), width=1)
     ff = font(SANS, 13)
     sources = ("Sources: Reuters, BBC, AP, AFP, Al Jazeera, CNN, Copernicus, "
-               "NASA, IOM, UN Human Rights Office, Yonhap  •  All stories "
-               "reported on 3 Dec 2026; events of 1-2 Dec are dated in the text.")
+               "NASA, IOM, UN Human Rights Office, Yonhap, Euronews, WMO, "
+               "Politico  •  All stories reported on 3 Dec 2026; events of "
+               "1-2 Dec are dated in the text.")
     yy = fy + 8
     for line in wrap(d, sources, ff, W - 48):
         d.text((24, yy), line, font=ff, fill=GREY)
         yy += 17
     d.text((24, yy + 4),
            "THE WORLD IN ONE PAGE  —  drawn in code, no photographs  •  "
-           "30 stories, 22 countries, 5 continents",
+           "40 stories, 24 countries, 6 continents",
            font=font(SANS_B, 13), fill=GREY)
 
     img.save(out, "PNG", optimize=True)

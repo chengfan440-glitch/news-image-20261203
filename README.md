@@ -10,8 +10,8 @@ Entry for the make.fun bounty
 One image that sums up the world news of **Thursday 3 December 2026**:
 a newspaper front page — masthead with the date, six featured stories
 with a headline, a one-sentence summary and a pictogram drawn in code,
-and 24 more stories in a world-in-brief grid. **30 stories, 22 countries,
-5 continents.** Every story was cross-checked against reporting published
+and 34 more stories in a world-in-brief grid. **40 stories, 24 countries,
+6 continents.** Every story was cross-checked against reporting published
 on 3 December 2026; events that happened on 1–2 December are dated as
 such in the text and are not presented as 3 December events.
 
@@ -35,7 +35,7 @@ such in the text and are not presented as 3 December events.
    Banking Committee at 10 a.m. on AI chips reaching China
    (Al Jazeera, AFP, NPR).
 
-## The 24 stories in brief
+## The 34 stories in brief
 
 Mauritania — boat from Senegal capsizes, 100+ feared dead (IOM, 2 Dec);
 Lebanon — UN report (1 Dec) finds war crimes likely on both sides;
@@ -58,6 +58,33 @@ nears 161 per dollar, Asia stocks rise a 6th day; Gaza peace — Israel
 OKs a pilot foreign force, troops may enter in January; sport —
 Haaland's 100th home goal as Man City beat Leeds 2-0; Abhishek Sharma
 hits 140 off 52 as Punjab–Mumbai set a T20 record of 582 runs.
+
+### The 10 stories added in v2-enh (all 3 December 2026)
+
+Hong Kong — hottest December day on record, 28.9°C at 2:30 p.m.,
+highest since records began in 1884 (Hong Kong Observatory, via
+AFP / CNA / Euronews); El Niño — strongest on record since 1950,
+to persist well into 2027, near-100% chance through March 2027,
+could push 49 million more people into acute food insecurity
+(WMO, via Reuters); Argentina — advisers to its golden-passport
+scheme urge limiting it to applicants who can already travel in
+Schengen (Reuters, 3 Dec); Germany — Audi and Volkswagen boards
+to discuss the $4bn US plant in Georgia next week (Reuters, 3 Dec);
+France — eight firms (Airbus, ASML, BMW, Ericsson, Mistral AI,
+Nokia, SAP, Siemens) back joint AI projects at the Paris
+TechCreators summit, up to €150bn a year of GDP by 2030–35
+(TechXplore / French presidency, 3 Dec); EU — Commission core IT
+systems go down on Thursday morning, VPN and email out, cause
+unclear (Euronews / Politico, 3 Dec); France / French Guiana —
+Paris returns the remains of six Kali'na and Arawak people
+exhibited in 1892 "human zoos" (Euronews, 3 Dec); Mercosur —
+summit opens in Montevideo (3–4 Dec), Lula presses joint trade
+deals as Argentina and Uruguay go solo (Reuters, 3 Dec);
+Australia — Northern Star board weighs Gold Fields' revised
+A$38.5bn bid, "not yet formed a view" (Reuters, 3 Dec);
+India — Walmart names Rohit Bhagat as Flipkart CEO (Bloomberg
+via Reuters, 3 Dec). Full per-story sources and the stories
+deliberately left out are in `v2-enh-notes.md`.
 
 ## Verification notes (what changed vs the first version)
 
@@ -83,14 +110,46 @@ hits 140 off 52 as Punjab–Mumbai set a T20 record of 582 runs.
 - **South Sudan aid-convoy story dropped:** the ambush that killed
   five aid workers happened on 29–30 June 2026, not in December.
 
+## Verification notes (v2-enh, 3 December 2026)
+
+- **Row-1 overflow fixed.** In v2, the Kim and Climate card bodies
+  spilled past their card borders (3 lines where 2 fit). v2-enh
+  shortens all three row-1 bodies to 2 lines, shrinks the
+  pictograms (52/48px instead of 66/62px), and `draw_featured()`
+  now raises a hard error if a body ends outside its card.
+  Full detail cut from the image (German embassy damage, tea at
+  Zhongnanhai, Copernicus attribution) is kept in this README.
+- **Left out on purpose (not 3 December):** UK Parliament smart
+  glasses ban (announced 2 Dec); Canada NEXCOL breach figures
+  (given 1–2 Dec); Greece–Rwanda transfer timetable (announced
+  2 Dec); US school-meal / ultra-processed-food proposals
+  (announced 2 Dec); FAA A220 freezing-fog rule (directive
+  27 Nov, reported 1–2 Dec); Mitsubishi Rubik's-cube robot
+  record (26 Nov, announced 1 Dec); China 49-country visa-free
+  extension (announced 1 Dec); Nvidia lawyer contradicting
+  Huang (testimony 2 Dec — and it would duplicate the featured
+  Nvidia story); Beirut Hezbollah protests (second evening was
+  2 Dec — and Lebanon already has a brief). Each was checked
+  and rejected rather than squeezed in.
+- **Gold Fields timing, stated precisely.** The revised bid itself
+  is dated 2 December; the 3 December news is Northern Star's
+  board saying it has "not yet formed a view" and Elliott
+  Management pressing it to engage — that is what the image
+  reports ("weighs … bid").
+- **EU outage wording kept cautious.** Euronews/Politico report
+  the systems down on Thursday morning with the cause unclear
+  (fault, maintenance, or containment of the October cyberattack);
+  the image says only that systems are down, VPN and email out.
+
 ## News sources
 
 Reuters, BBC, AP, AFP, Al Jazeera, CNN, Copernicus Climate Change
-Service, NASA, IOM, UN Human Rights Office, Yonhap — all stories were
-reported on 3 December 2026 and cross-checked across at least two
-outlets. No story was invented; figures use the most widely reported
-numbers of the day, and where the toll was still moving the wording
-says so ("feared dead", "at least").
+Service, NASA, IOM, UN Human Rights Office, Yonhap, Euronews, WMO,
+Politico, TechXplore — all stories were reported on 3 December 2026
+and cross-checked across at least two outlets. No story was invented;
+figures use the most widely reported numbers of the day, and where
+the toll was still moving the wording says so ("feared dead",
+"at least").
 
 ## How it is made
 
@@ -98,8 +157,12 @@ says so ("feared dead", "at least").
   rectangles, polygons, ellipses and system fonts only. No AI-generated
   images, no photographs, no external assets, no network. Deterministic:
   running it twice produces byte-identical output. Text overflow is a
-  hard error in the script (wrapped lines are asserted to fit), so no
-  label can silently clip or overlap.
+  hard error in the script (wrapped lines are asserted to fit, and a
+  featured body ending outside its card is an error), so no label can
+  silently clip or overlap. The brief grid is 4 columns × 9 rows at
+  the same 14pt type as v2, so adding 10 stories did not shrink the
+  brief text; featured pictograms are 52/48px to leave room for the
+  two-line bodies.
 - `main.ts` — the entry program (Node 22, standard library only). It
   copies the committed `entry.png` to `/output/entry.png` and checks
   the gate limits (PNG, ≤ 1 MiB, ≤ 1024×1024) on stderr.
